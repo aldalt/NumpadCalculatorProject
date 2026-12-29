@@ -8,6 +8,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
+#include <stdlib.h>
 
 #include "main.h"
 
@@ -44,7 +45,19 @@ typedef struct {
 
 typedef struct {
 	Token Tokens[MAXTOKENS];
-	uint16_t Top = -1;
+	int16_t Top;
 } TokenStack; // The token stack, which is array based to save memory
+
+void StackPush(TokenStack* Stack, Token NewToken);
+Token StackPull(TokenStack* Stack);
+bool IsStackEmpty(TokenStack* Stack);
+Token StackPeek(TokenStack* Stack);
+uint8_t GetPrecedence(Token CurrentToken);
+bool IsRightAssociative(Token CurrentToken);
+double Factorial(double Number);
+uint16_t Tokenizer(const char *InputString, Token Infix[]);
+uint16_t ShuntingYard(Token Infix[], uint16_t InfixCount, Token Postfix[]);
+uint8_t Evaluate(Token Postfix[], bool DegreeMode, double * Result, uint16_t PostfixCount);
+
 
 #endif

@@ -4,7 +4,7 @@
 #include "keypad.h"
 
 // Definition of key matrix
-const char KeyMatrix[NUMROWS][NUMCOLS] = { // This will need to be made a 3 dimensional array for layers
+const char KeyMatrix[NUMROWS][NUMCOLS] = {
 		{'1', '2', '3', '4', '5', '6'},
 		{'7', '8', '9', '0', 'A', 'B'},
 		{'C', 'D', 'E', 'F', 'G', 'H'},

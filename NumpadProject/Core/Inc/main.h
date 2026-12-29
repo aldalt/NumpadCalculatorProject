@@ -87,6 +87,8 @@ void Error_Handler(void);
 #define COL4_GPIO_Port GPIOB
 #define COL5_Pin GPIO_PIN_8
 #define COL5_GPIO_Port GPIOB
+#define MODE_Pin GPIO_PIN_9
+#define MODE_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 

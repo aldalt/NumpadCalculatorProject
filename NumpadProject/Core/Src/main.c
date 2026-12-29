@@ -19,11 +19,14 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "spi.h"
+#include "usb_device.h"
 #include "gpio.h"
 
 #include "fonts.h"
 #include "display.h"
+#include "parser.h"
 #include "keypad.h"
+#include "usb.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -92,54 +95,90 @@ int main(void)
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_SPI1_Init();
+  MX_USB_DEVICE_Init();
   /* USER CODE BEGIN 2 */
   ScreenInit();
   ScreenClear();
-  ScreenPrintString(0, 0, "KEYPAD MATRIX TEST", SmallFont);
-  ScreenPrintString(0, 18, "Press any key...", SmallFont);
+  ScreenPrintString(0, 0, "PCB SWITCH TEST", SmallFont);
+  ScreenPrintString(0, 18, "_", SmallFont);
   ScreenUpdate();
 
-  char EqBuffer[64] = ""; // String to hold characters
-  uint8_t Length = 0;
+  char equation_buffer[64] = "";
+  uint8_t eq_length = 0;
+  uint8_t mode_presses = 0;
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
-   {
-    /* USER CODE END WHILE */
+    {
+      /* USER CODE END WHILE */
 
-    /* USER CODE BEGIN 3 */
-     char key = GetCurrentKey();
+      /* USER CODE BEGIN 3 */
+      bool screen_dirty = false;
 
-     if (key != '\0') {
+      // 1. Check external Mode button so you can verify its solder joints too
+      if (ModeUpdate()) {
+          mode_presses++;
+          screen_dirty = true;
+      }
 
-    	 if (key =='T') { // All clear
-    		 Length = 0;
-    		 EqBuffer[0] = '\0';
-    	 }
-    	 else if (key == 'S') { // Backspace
-    		 if (Length > 0) {
-    			 Length--;
-    			 EqBuffer[Length] = '\0';
+      // 2. Check the 5x6 matrix switches
+      char key = GetCurrentKey();
 
-    		 }
-    	 }
-    	 else if (Length < (sizeof(EqBuffer) - 1)) { // Add characters to string
-    		 EqBuffer[Length] = key;
-    		 Length++;
-    		 EqBuffer[Length] = '\0';
-    	 }
+      if (key != '\0') {
+          // 'T' clears the entire screen buffer
+          if (key == 'T') {
+              eq_length = 0;
+              equation_buffer[0] = '\0';
+          }
+          // 'S' acts as Backspace
+          else if (key == 'S') {
+              if (eq_length > 0) {
+                  eq_length--;
+                  equation_buffer[eq_length] = '\0';
+              }
+          }
+          // Append any other button character to the string
+          else if (eq_length < (sizeof(equation_buffer) - 1)) {
+              equation_buffer[eq_length] = key;
+              eq_length++;
+              equation_buffer[eq_length] = '\0';
+          }
+          screen_dirty = true;
+      }
 
-    	 ScreenClear();
-    	 ScreenPrintString(0, 0, "SCROLLING TEST", SmallFont);
-    	 PrintWithScroll(0, 8, EqBuffer, SmallFont);
-    	 ScreenUpdate();
+      // 3. Refresh the OLED whenever any switch or mode button triggers
+      if (screen_dirty) {
+          ScreenClear();
+          ScreenPrintString(0, 0, "PCB SWITCH TEST", SmallFont);
 
-     }
-   }
-  /* USER CODE END 3 */
-}
+          // Show '<' indicator if text scrolls past 21 SmallFont chars (or 14 MediumFont chars)
+          if (eq_length > 21) {
+              ScreenPrintString(115, 0, "<", SmallFont);
+          }
+
+          // Show '_' when empty, otherwise show the scrolling typed string
+          if (eq_length == 0) {
+              ScreenPrintString(0, 18, "_", SmallFont);
+          } else {
+              ScreenPrintString(0, 18, equation_buffer, SmallFont);
+          }
+
+          // Bottom status line confirms external Mode button presses
+          if (mode_presses > 0) {
+              char mode_msg[24];
+              snprintf(mode_msg, sizeof(mode_msg), "Mode Btn OK (%u)", mode_presses);
+              ScreenPrintString(0, 46, mode_msg, SmallFont);
+          }
+
+          ScreenUpdate();
+      }
+    }
+    /* USER CODE END 3 */
+  }
+
 
 /**
   * @brief System Clock Configuration
@@ -158,13 +197,12 @@ void SystemClock_Config(void)
   /** Initializes the RCC Oscillators according to the specified parameters
   * in the RCC_OscInitTypeDef structure.
   */
-  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSI;
-  RCC_OscInitStruct.HSIState = RCC_HSI_ON;
-  RCC_OscInitStruct.HSICalibrationValue = RCC_HSICALIBRATION_DEFAULT;
+  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSE;
+  RCC_OscInitStruct.HSEState = RCC_HSE_ON;
   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
-  RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSI;
-  RCC_OscInitStruct.PLL.PLLM = 8;
-  RCC_OscInitStruct.PLL.PLLN = 100;
+  RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSE;
+  RCC_OscInitStruct.PLL.PLLM = 25;
+  RCC_OscInitStruct.PLL.PLLN = 192;
   RCC_OscInitStruct.PLL.PLLP = RCC_PLLP_DIV2;
   RCC_OscInitStruct.PLL.PLLQ = 4;
   if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)

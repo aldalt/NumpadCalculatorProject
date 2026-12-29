@@ -84,9 +84,9 @@ void MX_GPIO_Init(void)
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
   /*Configure GPIO pins : COL0_Pin COL1_Pin COL2_Pin COL3_Pin
-                           COL4_Pin COL5_Pin */
+                           COL4_Pin COL5_Pin MODE_Pin */
   GPIO_InitStruct.Pin = COL0_Pin|COL1_Pin|COL2_Pin|COL3_Pin
-                          |COL4_Pin|COL5_Pin;
+                          |COL4_Pin|COL5_Pin|MODE_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);

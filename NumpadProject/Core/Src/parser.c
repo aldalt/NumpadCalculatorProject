@@ -79,9 +79,9 @@ uint16_t Tokenizer(const char *InputString, Token Infix[]) { // return number of
 		if (TokenCount >= MAXTOKENS) break; // Prevent array overflow
 		if (InputString[Index] == ' ') { Index++; continue; } // Skip whitespace
 
-		else if (IsDigit(InputString[Index]) || InputString[Index] == '.') {
+		else if (isdigit((unsigned char)InputString[Index]) || InputString[Index] == '.') {
 			Value = strtod(&InputString[Index], &EndPtr);
-			if (EndPtr == InputString[Index]) return -1; // This means that just a . was entered (syntax error)
+			if (EndPtr == &InputString[Index]) return 0; // This means that just a . was entered (syntax error)
 
 			Infix[TokenCount].Type = TokNumber;
 			Infix[TokenCount++].Value = Value;
@@ -156,6 +156,7 @@ uint16_t Tokenizer(const char *InputString, Token Infix[]) { // return number of
 					break;
 				default: return 0;
 			}
+			Index++;
 		}
 	}
 	return TokenCount;
@@ -253,7 +254,7 @@ uint16_t ShuntingYard(Token Infix[], uint16_t InfixCount, Token Postfix[]) {
 //---------------------------------------------------
 
 // Function to actually evaluate the postfix notation array
-uint8_t Evaluate(TokenStack Postfix[], bool DegreeMode, double * Result, uint16_t PostfixCount) {
+uint8_t Evaluate(Token Postfix[], bool DegreeMode, double * Result, uint16_t PostfixCount) {
 	int16_t ValTop = -1;           // Top index of the values stack
 	double ValueStack[MAXTOKENS];   // Stack of numbers for evaluation
 	double CurrNum1 = 0;            // First number for binary operations/number for unary operations
@@ -360,7 +361,7 @@ uint8_t Evaluate(TokenStack Postfix[], bool DegreeMode, double * Result, uint16_
 		else return 5; // This means stack overflow
 	}
 	if (ValTop > 0) return 1; // The whole equation should collapse to one number in the value stack
-	*Result = ValueStack;
+	*Result = ValueStack[0];
 	return 0;
 }
 
