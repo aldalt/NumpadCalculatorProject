@@ -29,6 +29,18 @@ In additon to the standard numberpad keys, the device also features 12 function 
 
 ## Hardware
 
+|COMPONENT|MODEL|PURPOSE|
+|:----|:----|:----|
+|Microcontroller|STM32 F411 "Blackpill"|Control the device and run custom firmware|
+|Display|Adafruit 2.42" Monochrome OLED|Display calculator input and output|
+|PCB|Custom PCBWay PCB|Connect all of the hardware together and be a backbone for the electronics|
+|Key Switches|Cherry MX Silent Black|Register key presses|
+|Numpad Keycaps|EPBT Dye-Sub PBT Keycaps|Show numberpad legends|
+|Function Keycaps|Adafruit Relegendable Keycaps|Show function legends|
+|Diodes|1N4148|Allow for anti-ghosting and N-Key rollover|
+|Hot Swap Sockets|Kailh MX Hot Swap Sockets|Allow for easy switch replacement without soldering|
+|Stabilizers|NovelKeys Screw-in PCB Mount|Stabilize long keys|
+
 ### Custom PCB
 The defining aspect of the hardware for this device is the custom made PCB. While numberpad PCBs are available cheaply on the internet, no commercially available options existed that would work with all of the features that I sought to add. Because of this, I decided that creating my own PCB and my own firmware would be the way to go here. Before designing my PCB, I created a prototype on a breadboard to ensure that all of the hardware would function together.
 
@@ -36,19 +48,39 @@ I decided to use an STM32 "Blackpill" board as the brain for this project. They 
 
 On the PCB, I decided to add Kailh hot swap sockets, to ensure that the Cherry MX mechanical switches that I decided to use could be swapped out for a different switch any time without having to desolder the device. These were simply soldered onto the back of the PCB, and allow for easy switch replacement in the future without having to desolder. Furthermore, additional holes were added for stabilizers for the long keys to ensure stable operation. Each switch also has its own diode, to prevent ghosting and give the device N-Key Rollover. 
 
+[Add a picture of the hot swap socket]
+
 The PCB was designed in KiCad, a simple, free schematic and PCB design software that I had some experience using from ECE 27000. I first created a schematic for the entire device, which could then be easily converted to a PCB layout within the software, after choosing footprints for each component. External libraries were utilized for footprints for the STM32 Blackpill board and the Kailh Hot Swap Sockets. The layout of the PCB features a standard key matrix layout, allowing for simple connectivity and operation. All of this was easily accomplished in two layers. The PCB was manufactured by a company called PCBWay in China.
+
+[Add a screenshot of the KiCad PCB Design]
 
 [Add a picture of the PCB]
 
 ### Schematic
 
+[Add a screenshot of the schematic]
+
 ### Pinout
+
+[Add a table for the pinout]
 
 ### Keyboard Layout
 
+For the layout of the numberpad calculator, I wanted to ensure that it was simple and intuitive. Thus, I decided to keep the standard numberpad layout on the left side, while adding the 12 function keys to the right. A backspace button was placed above the function keys, and the mode button was placed above the function keys with a blank space between it and the backspace button so that it doesn't get pressed accidentally. This layout ensures simplicity of use and wide keycap compatibility. 
+
+The 31 keys are wired together using a 5x6 key matrix for the numberpad and function keys, with the mode key getting its own dedicated GPIO pin. This was done for simplicity of design, such that 31 separate GPIO channels would not be needed. However, due to the akward placement of the switches in the middle of the long keys, the matrix was not perfectly evenly laid out on the PCB, and some traces had to be made awkward shapes to account for this. Nevertheless, the key matrix works simply and effectively. 
+
 ### Display
 
+The device features a 2.42" monochrome OLED display for displaying calculator inputs and outputs. This screen was chosen because it is large enough to be easily readable from on a desk, but not so large as to make the device's footprint excessively large. It is wired to the STM32 using the SPI protocol, to ensure seamless and smooth transmission of data between them. 
+
 ## Software
+
+### Real Time Operating System
+
+### Key Matrix
+
+### USB Transmission
 
 ## System Architecture
 
